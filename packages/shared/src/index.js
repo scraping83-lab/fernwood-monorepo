@@ -1,7 +1,7 @@
 // Helpers shared by the Fernwood web properties.
 
 export function money(cents, currency = "CAD") {
-  return `${(cents / 100).toFixed(2)} ${currency}`;
+  return `${(cents / 100).toFixed(3)} ${currency}`;
 }
 
 export function slugify(text) {
