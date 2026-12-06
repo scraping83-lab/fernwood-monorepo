@@ -1,0 +1,28 @@
+{
+  "packages": {
+    "shared": {
+      "dir": "packages/shared",
+      "kind": "node",
+      "paths": ["packages/shared/"],
+      "depends_on": []
+    },
+    "ui": {
+      "dir": "packages/ui",
+      "kind": "node",
+      "paths": ["packages/ui/"],
+      "depends_on": ["shared"]
+    },
+    "api": {
+      "dir": "services/api",
+      "kind": "python",
+      "paths": ["services/api/"],
+      "depends_on": ["shared"]
+    },
+    "worker": {
+      "dir": "services/worker",
+      "kind": "python",
+      "paths": ["services/worker/"],
+      "depends_on": ["shared"]
+    }
+  }
+}
