@@ -1,0 +1,60 @@
+name: Affected packages
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.detect.outpus.matrix }}
+      summary: ${{ steps.detect.outpus.summary }}
+      count: ${{ steps.detect.outpus.count }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Work out the affected packages
+        id: detect
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "000000000000000000000000000000000000000000" ]; then
+            BASE=$(git rev-parse --verify --quiet HEAD~1 || git hash-object -t tree /dev/null
+          fi
+          python scripts/affected.py "$BASE" "$GITHUB_SHA"
+      - name: Summary
+        run: echo "${{ steps.detect.outputs.summary }}" >> "$GITHUB_STEP_SUMMARY"
+  test:
+    needs: detect
+    if: needs.detect.outputs.count != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    name: Test ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        if: matrix.kind == 'python'
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        if: matrix.kind == 'node'
+        with:
+          node-version: "22"
+      - name: Test
+        run: |
+          cd ${{ matrix.dir }}
+          if [ "${{ matrix.kind }}" = "python" ]; then
+            pip install -q pytest && pytest -q
+          else
+            node --test
+          fi
+      
+        
+          
+    
