@@ -35,7 +35,9 @@ def main():
     "package": names, 
     "include": [
       {"package": n, "dir": registry[n]["dir"], "kind": registry[n]["kind"]}
-       ],}
+      for n in names
+       ],
+  }
   with open(os.environ["GITHUB_OUTPUT"], "a") as output:
     output.write(f"matrix={json.dumps(matrix)}\nsummary={summary}\ncount={len(names)}\n")
 
