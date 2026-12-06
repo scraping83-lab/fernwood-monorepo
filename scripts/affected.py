@@ -13,7 +13,7 @@ def changed_files(base, head):
 
 def main():
   base, head = sys.argv[1], sys.argv[2]
-  registry = json.loads((ROOT / "packages.json").read_rext())["packages"]
+  registry = json.loads((ROOT / "packages.json").read_text())["packages"]
   files = changed_files(base, head)
   affected = set()
   for name, package in registry.items():
@@ -24,18 +24,19 @@ def main():
   while grew:
     grew = False
     for name, package in registry.items():
-      if name not in affected and any(d in affected for d in package("depends_on"]):
+      if name not in affected and any(d in affected for d in package["depends_on"]):
         affected.add(name)
         grew = True
   names = sorted(affected)
   summary = f"{len(names)} of {len(registry)} packages affected: {', '.join(names) or 'none'}"
+  print(f"{len(files)} changed files")
   print(summary)
   matrix = {
     "package": names, 
     "include": [
-      {"package": n, "dir": registry[n]["dire"], "kind: registry[n]["kind"]}
+      {"package": n, "dir": registry[n]["dir"], "kind": registry[n]["kind"]}
        ],}
-  with open(os.environ["GITHUB_OUTPUT"], "a") as outpu:
+  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
     output.write(f"matrix={json.dumps(matrix)}\nsummary={summary}\ncount={len(names)}\n")
 
 if __name__ == "__main__":
